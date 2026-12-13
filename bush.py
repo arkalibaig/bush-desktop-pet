@@ -9,11 +9,18 @@ class Pet(QWidget):
         painter = QPainter(self)    # a brush for this window
         painter.fillRect(50, 50, 50, 50, Qt.GlobalColor.white)
     def step(self):
-        self.move(self.x() + 1 , self.y() )
+        self.move(self.x() + self.direction, self.y())
+        
+        screen_width = self.screen().availableGeometry().width()
+        right_side = self.x() + self.width()
+        if right_side >= screen_width:
+            self.direction = -1
     
 
 app = QApplication(sys.argv)
 pet = Pet()
+pet.direction = 1        # 1 is right, -1 is left
+pet.resize(100, 100)
 pet.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
 pet.setWindowFlags(Qt.WindowType.FramelessWindowHint)
 pet.show()
