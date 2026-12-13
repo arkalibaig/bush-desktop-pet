@@ -1,13 +1,14 @@
 import sys
+from PyQt6.QtGui import QPainter, QPixmap
 from PyQt6.QtWidgets import QApplication, QWidget
-from PyQt6.QtGui import QPainter
 from PyQt6.QtCore import Qt, QTimer
 
 
 class Pet(QWidget):
     def paintEvent(self, event):
         painter = QPainter(self)    # a brush for this window
-        painter.fillRect(50, 50, 50, 50, Qt.GlobalColor.white)
+        sprite = QPixmap("bush.png")
+        painter.drawPixmap(0, 0, 96, 96, sprite)
     def step(self):
         self.move(self.x() + self.direction, self.y())
         
