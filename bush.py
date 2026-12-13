@@ -13,6 +13,10 @@ class Pet(QWidget):
         
         screen_width = self.screen().availableGeometry().width()
         right_side = self.x() + self.width()
+        left_side = self.x()
+        
+        if left_side <= 0:
+            self.direction = 1
         if right_side >= screen_width:
             self.direction = -1
     
