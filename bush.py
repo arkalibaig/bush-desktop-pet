@@ -81,6 +81,7 @@ class Pet(Window):
         self.next_mouse = float("inf")
         self.text, self.text_until = "", 0
         self.first_visit = True
+        self.hunt, self.next_hunt = 0, 0
         self.come_out()
 
     def say(self, text):
@@ -225,6 +226,33 @@ class Pet(Window):
         self.mouse.move(int(self.mouse_x), self.floor + TOP + 48 - height)
         self.mouse.update()
 
+    # ----- hunting the cursor -----
+    def sees_cursor(self):
+        spot = QCursor.pos()
+        return (self.action in ("sit", "walk", "groom")
+                and time.monotonic() > self.next_hunt
+                and abs(spot.x() - self.x() - SIZE // 2) < 160
+                and spot.y() > self.floor - 60)
+
+    def hunt_step(self):
+        self.hunt += 1
+        gap = QCursor.pos().x() - (self.x() + SIZE // 2)
+        if self.hunt == 1:
+            self.do("crouch")
+        if self.hunt < 40:                # watch and wiggle
+            self.direction = 1 if gap > 0 else -1
+        elif self.hunt == 40:             # lock on
+            self.do("run")
+            self.leap = max(-10, min(gap / 20, 10))
+        elif self.hunt <= 60:             # in the air
+            t = (self.hunt - 40) / 20
+            x = max(self.left, min(self.x() + round(self.leap), self.right))
+            self.move(x, self.floor - int(280 * t * (1 - t)))
+        else:
+            self.hunt = 0
+            self.next_hunt = time.monotonic() + random.uniform(8, 20)
+            self.do("sit")
+
     # ----- main loop -----
     def step(self):
         self.ticks += 1
@@ -234,6 +262,8 @@ class Pet(Window):
             self.move(spot.x() - SIZE // 2, spot.y() - TOP - SIZE // 2)
         elif self.portal:
             self.portal_step()
+        elif self.hunt or self.sees_cursor():
+            self.hunt_step()
         elif self.y() < self.floor - 2:
             self.move(self.x(), min(self.y() + 12, self.floor))
         elif self.chase:
@@ -286,10 +316,12 @@ class Pet(Window):
             if self.chase:
                 self.end_chase("sit")
             self.held = True
+            self.hunt = 0
             self.do("sit")
 
     def mouseReleaseEvent(self, event):
         self.held = False
+        self.next_hunt = time.monotonic() + 5
 
 
 signal.signal(signal.SIGINT, signal.SIG_DFL)
