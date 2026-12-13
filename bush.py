@@ -12,12 +12,12 @@ class Pet(QWidget):
             sprite = QPixmap("sleep.png")
         else:
             sprite = QPixmap("bush.png")
-        if self.direction == -1:    # heading left, so mirror him
+        if self.direction == -1:    #  mirror him
             sprite = sprite.transformed(QTransform().scale(-1, 1))
         painter.drawPixmap(0, 0, 96, 96, sprite)
 
     def step(self):
-        if self.mood == "sleeping":    # new: no walking in your sleep
+        if self.mood == "sleeping":    # no walking in your sleep
             return
 
         self.move(self.x() + self.direction, self.y())
@@ -30,7 +30,7 @@ class Pet(QWidget):
 
         self.update()    # redraw
 
-    def change_mood(self):    # new
+    def change_mood(self):
         self.mood = random.choice(["walking", "walking", "sleeping"])
         self.update()
 
@@ -38,17 +38,24 @@ class Pet(QWidget):
 app = QApplication(sys.argv)
 pet = Pet()
 pet.direction = 1
-pet.mood = "walking"    # new
+pet.mood = "walking"
 pet.resize(100, 100)
 pet.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
-pet.setWindowFlags(Qt.WindowType.FramelessWindowHint)
+pet.setWindowFlags(
+    Qt.WindowType.FramelessWindowHint
+    | Qt.WindowType.WindowStaysOnTopHint
+    | Qt.WindowType.Tool
+)
 pet.show()
+
+area = pet.screen().availableGeometry()
+pet.move(0, area.bottom() - pet.height())    # put him on the floor
 
 timer = QTimer()
 timer.timeout.connect(pet.step)
 timer.start(20)
 
-mood_timer = QTimer()    # new
+mood_timer = QTimer()
 mood_timer.timeout.connect(pet.change_mood)
 mood_timer.start(5000)
 
