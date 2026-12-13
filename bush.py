@@ -11,6 +11,7 @@ class Pet(QWidget):
 
 app = QApplication(sys.argv)
 pet = Pet()
+pet.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
 pet.setWindowFlags(Qt.WindowType.FramelessWindowHint)
 pet.show()
 app.exec()
